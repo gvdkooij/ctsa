@@ -1,0 +1,99 @@
+"""Foto omzetten naar stencil art, zoals in vstencil.
+
+Stappen:
+1. OpenAI images.edit (gpt-image-1-mini) met een stencil-prompt
+   uit prompts/ — `algemeen` voor elke foto, `portret` voor een
+   gezicht zonder achtergrond, geschikt voor een grote zandtekening.
+2. Normaliseren naar puur zwart/wit (drempel 128).
+3. Bijsnijden tot de kleinste uitsnede met zwarte pixels.
+
+Er is een OpenAI API-sleutel nodig (OPENAI_API_KEY in .env).
+Die sleutel staat nergens in deze repository.
+"""
+
+import base64
+import io
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+from openai import OpenAI
+from PIL import Image
+
+load_dotenv()
+
+BASE_DIR = Path(__file__).resolve().parent
+PROMPTS_DIR = BASE_DIR / "prompts"
+
+STYLE_PROMPTS = {
+    "algemeen": "super_simple.txt",
+    "portret": "stencil.txt",
+}
+
+
+def _load_prompt(style: str) -> str:
+    prompt_file = PROMPTS_DIR / STYLE_PROMPTS[style]
+    return prompt_file.read_text(encoding="utf-8").strip()
+
+
+def _normalize_to_black_white(image_path: Path) -> None:
+    """Zet een afbeelding om naar puur zwart/wit en sla hem op dezelfde plek op."""
+    img = Image.open(image_path).convert("RGB")
+    gray = img.convert("L")
+    bw = gray.point(lambda p: 0 if p < 128 else 255)
+    bw.convert("RGB").save(image_path)
+
+
+def _crop_to_black_pixels(image_path: Path) -> None:
+    """Snijd bij tot de kleinste uitsnede waarin alle zwarte pixels voorkomen."""
+    img = Image.open(image_path).convert("L")
+    bw = img.point(lambda p: 0 if p < 128 else 255)
+    inverted = bw.point(lambda p: 255 - p)
+    bbox = inverted.getbbox()
+    if bbox is None:
+        raise ValueError("Geen zwarte pixels gevonden in het stencil")
+    bw.crop(bbox).convert("RGB").save(image_path)
+
+
+def convert_to_stencil(input_path: Path, output_path: Path, style: str = "algemeen") -> Path:
+    api_key = os.environ.get("OPENAI_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError(
+            "Geen OPENAI_API_KEY ingesteld. Zet hem in .env (zie .env.example)."
+        )
+    if style not in STYLE_PROMPTS:
+        raise ValueError("style moet 'algemeen' of 'portret' zijn")
+
+    client = OpenAI(api_key=api_key)
+
+    with open(input_path, "rb") as image_file:
+        result = client.images.edit(
+            model="gpt-image-1-mini",
+            image=image_file,
+            prompt=_load_prompt(style),
+            size="1024x1024",
+        )
+
+    image_bytes = base64.b64decode(result.data[0].b64_json)
+    img = Image.open(io.BytesIO(image_bytes))
+    img.save(output_path)
+
+    _normalize_to_black_white(output_path)
+    _crop_to_black_pixels(output_path)
+
+    return output_path
+
+
+if __name__ == "__main__":
+    import sys
+
+    if len(sys.argv) < 3:
+        print(f"Gebruik: python {sys.argv[0]} invoer.jpg uitvoer.png [algemeen|portret]")
+        sys.exit(1)
+
+    convert_to_stencil(
+        Path(sys.argv[1]),
+        Path(sys.argv[2]),
+        style=sys.argv[3] if len(sys.argv) > 3 else "algemeen",
+    )
+    print(f"Stencil opgeslagen als: {sys.argv[2]}")

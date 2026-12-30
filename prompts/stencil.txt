@@ -1,0 +1,52 @@
+Convert this image into ultra simplified black and white stencil art.
+
+Composition requirements:
+- extract only the face, head, and hair
+- completely remove the background
+- do not include clothing or shoulders
+- only a small part of the neck may be visible
+- make sure the entire head and complete hairstyle are fully visible
+- never crop the top of the hair or sides of the head
+- if parts of the hair or head are missing in the original photo, reconstruct them naturally
+- center the portrait with comfortable white space around the full hairstyle
+- portrait only
+
+Style requirements:
+- pure black and pure white only
+- absolutely no gray values
+- no gradients
+- no textures
+- no realistic shading
+- no sketch lines
+- no hatching
+- no fine detail
+- simplify facial features aggressively
+- simplify hair into large smooth black shapes
+- use bold shadow masses
+- smooth flowing contours
+- strong graphic silhouette
+- minimalistic vector style
+- clean negative space
+- iconic stencil appearance
+- logo-like simplicity
+- readable from far away
+- suitable for large sand drawing
+- hard clean edges only
+
+Avoid:
+- cropped hair
+- cropped forehead
+- cropped chin
+- cropped sides of the hair
+- clothing details
+- shoulders
+- detailed strands of hair
+- pores or skin texture
+- eyelashes
+- realistic rendering
+- photographic detail
+- noisy edges
+- thin lines
+- complex shadows
+
+The result should look like a professional monochrome stencil portrait with large elegant black shapes and a clean iconic silhouette.
