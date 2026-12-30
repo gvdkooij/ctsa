@@ -39,9 +39,25 @@ def _load_prompt(style: str) -> str:
     return prompt_file.read_text(encoding="utf-8").strip()
 
 
+def _to_rgb_on_white(img: Image.Image) -> Image.Image:
+    """Zet een afbeelding om naar RGB op een witte achtergrond.
+
+    Belangrijk: een PNG met transparantie wordt bij een kale
+    .convert("RGB") zwart waar hij transparant is — en dan zou het
+    hele stencil zwart worden. Eerst op wit leggen dus.
+    """
+    if img.mode in ("RGBA", "LA"):
+        background = Image.new("RGB", img.size, (255, 255, 255))
+        background.paste(img, mask=img.split()[-1])
+        return background
+    if img.mode == "P":
+        return img.convert("RGBA").convert("RGB") if "transparency" in img.info else img.convert("RGB")
+    return img.convert("RGB")
+
+
 def _normalize_to_black_white(image_path: Path) -> None:
     """Zet een afbeelding om naar puur zwart/wit en sla hem op dezelfde plek op."""
-    img = Image.open(image_path).convert("RGB")
+    img = _to_rgb_on_white(Image.open(image_path))
     gray = img.convert("L")
     bw = gray.point(lambda p: 0 if p < 128 else 255)
     bw.convert("RGB").save(image_path)
@@ -79,7 +95,7 @@ def convert_to_stencil(input_path: Path, output_path: Path, style: str = "algeme
         )
 
     image_bytes = base64.b64decode(result.data[0].b64_json)
-    img = Image.open(io.BytesIO(image_bytes))
+    img = _to_rgb_on_white(Image.open(io.BytesIO(image_bytes)))
     img.save(output_path)
 
     _normalize_to_black_white(output_path)
