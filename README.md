@@ -15,8 +15,12 @@ curl -X POST http://jouw-server:8001/stencil \
 De omzetting gebeurt — net als in het oudere project `vstencil` — in
 twee stappen:
 
-1. **OpenAI** (`gpt-image-1-mini`, `images.edit`) tekent de foto om
-   tot stencil art, met een prompt uit `prompts/`.
+1. **OpenAI** (`gpt-image-2.6-flare`, `images.edit`) tekent de foto om
+   tot stencil art, met een prompt uit `prompts/`. Let op: het model
+   `gpt-image-1-mini` uit het oude `vstencil` is door OpenAI stopgezet
+   op 1 december 2026 en werkt niet meer; `gpt-image-2.6-flare` is
+   de opvolger (sneller/duurder dan 1-mini — de prijs per afbeelding
+   is hoger).
 2. **Lokaal nabewerken** met Pillow: normaliseren naar puur zwart/wit
    en bijsnijden tot de zwarte pixels.
 

@@ -1,9 +1,12 @@
 """Foto omzetten naar stencil art, zoals in vstencil.
 
 Stappen:
-1. OpenAI images.edit (gpt-image-1-mini) met een stencil-prompt
-   uit prompts/ — `algemeen` voor elke foto, `portret` voor een
-   gezicht zonder achtergrond, geschikt voor een grote zandtekening.
+1. OpenAI images.edit met een stencil-prompt uit prompts/ — model
+   `gpt-image-2.6-flare` (snel, aanpasbaar met OPENAI_IMAGE_MODEL;
+   `gpt-image-1-mini` uit vstencil is door OpenAI stopgezet op
+   1 december 2026). Stijlen: `algemeen` voor elke foto, `portret`
+   voor een gezicht zonder achtergrond, geschikt voor een grote
+   zandtekening.
 2. Normaliseren naar puur zwart/wit (drempel 128).
 3. Bijsnijden tot de kleinste uitsnede met zwarte pixels.
 
@@ -65,10 +68,11 @@ def convert_to_stencil(input_path: Path, output_path: Path, style: str = "algeme
         raise ValueError("style moet 'algemeen' of 'portret' zijn")
 
     client = OpenAI(api_key=api_key)
+    model = os.environ.get("OPENAI_IMAGE_MODEL", "gpt-image-2.6-flare").strip()
 
     with open(input_path, "rb") as image_file:
         result = client.images.edit(
-            model="gpt-image-1-mini",
+            model=model,
             image=image_file,
             prompt=_load_prompt(style),
             size="1024x1024",
