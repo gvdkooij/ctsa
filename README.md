@@ -24,8 +24,10 @@ twee stappen:
    `OPENAI_IMAGE_QUALITY` in `.env`): het goedkoopst, ca. $0,03 per
    stencil, en ruim genoeg omdat het resultaat toch naar puur
    zwart/wit gaat.
-2. **Lokaal nabewerken** met Pillow: normaliseren naar puur zwart/wit
-   en bijsnijden tot de zwarte pixels.
+2. **Lokaal nabewerken** met Pillow: normaliseren naar puur zwart/wit,
+   bijsnijden tot de zwarte pixels, en daarna wit volledig
+   doorzichtig maken en zwart op 80% dekking zetten — zodat het
+   stencil als laag over iets anders gelegd kan worden.
 
 Er zijn twee stijlen (`style`-parameter):
 

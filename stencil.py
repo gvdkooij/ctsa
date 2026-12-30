@@ -74,6 +74,21 @@ def _crop_to_black_pixels(image_path: Path) -> None:
     bw.crop(bbox).convert("RGB").save(image_path)
 
 
+def _set_transparency(image_path: Path, black_opacity: float = 0.8) -> None:
+    """Maak wit volledig doorzichtig en zwart deels doorzichtig.
+
+    Wit (255) wordt transparant (alpha 0), zwart (0) krijgt
+    80% dekking (alpha 204 van 255). Zo kan het stencil over een
+    andere laag of foto gelegd worden, bijvoorbeeld als referentie
+    in Gravity Sketch.
+    """
+    img = Image.open(image_path).convert("L")
+    alpha = img.point(lambda p: 0 if p == 255 else round(255 * black_opacity))
+    rgba = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    rgba.putalpha(alpha)
+    rgba.save(image_path)
+
+
 def convert_to_stencil(input_path: Path, output_path: Path, style: str = "algemeen") -> Path:
     api_key = os.environ.get("OPENAI_API_KEY", "").strip()
     if not api_key:
@@ -102,6 +117,7 @@ def convert_to_stencil(input_path: Path, output_path: Path, style: str = "algeme
 
     _normalize_to_black_white(output_path)
     _crop_to_black_pixels(output_path)
+    _set_transparency(output_path)
 
     return output_path
 
