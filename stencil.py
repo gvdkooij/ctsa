@@ -85,10 +85,12 @@ def convert_to_stencil(input_path: Path, output_path: Path, style: str = "algeme
 
     client = OpenAI(api_key=api_key)
     model = os.environ.get("OPENAI_IMAGE_MODEL", "gpt-image-2.6-flare").strip()
+    quality = os.environ.get("OPENAI_IMAGE_QUALITY", "low").strip()
 
     with open(input_path, "rb") as image_file:
         result = client.images.edit(
             model=model,
+            quality=quality,
             image=image_file,
             prompt=_load_prompt(style),
             size="1024x1024",
