@@ -95,7 +95,7 @@ header. Zonder sleutel in `.env` is er geen sleutelcontrole.
 | Bestand | Wat het is |
 | --- | --- |
 | `app.py` | FastAPI-server: `POST /stencil`, `GET /health` |
-| `stencil.py` | Omzetting via OpenAI + normaliseren + bijsnijden |
+| `stencil.py` | Omzetting via OpenAI + normaliseren + bijsnijden + wit doorzichtig / zwart 80% |
 | `prompts/super_simple.txt` | Prompt voor stijl `algemeen` |
 | `prompts/stencil.txt` | Prompt voor stijl `portret` |
 | `run.sh` | Start de API op poort 8001 |
