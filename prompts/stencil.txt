@@ -19,7 +19,10 @@ Style requirements:
 - no realistic shading
 - no sketch lines
 - no hatching
-- no fine detail
+- no fine detail at all, however small
+- extremely simplified: use only a few very large black shapes
+- reduce the face to a few bold shapes only: hair as one large mass, eyebrows as two short bold shapes, eyes as simple dark shapes, nose as one shape, mouth as one bold line
+- remove every small detail, every thin line and every small spot
 - simplify facial features aggressively
 - simplify hair into large smooth black shapes
 - use bold shadow masses

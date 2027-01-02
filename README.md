@@ -25,9 +25,12 @@ twee stappen:
    stencil, en ruim genoeg omdat het resultaat toch naar puur
    zwart/wit gaat.
 2. **Lokaal nabewerken** met Pillow: normaliseren naar puur zwart/wit,
-   bijsnijden tot de zwarte pixels, en daarna wit volledig
-   doorzichtig maken en zwart op 80% dekking zetten — zodat het
-   stencil als laag over iets anders gelegd kan worden.
+   vereenvoudigen (fijne lijntjes en kleine vlekjes weghalen, zodat
+   het stencil grof blijft; sterkte met `STENCIL_SIMPLIFY_FACTOR` in
+   `.env`, standaard 8, hoger is grover), bijsnijden tot de zwarte
+   pixels, en daarna wit volledig doorzichtig maken en zwart op 80%
+   dekking zetten — zodat het stencil als laag over iets anders
+   gelegd kan worden.
 
 Er zijn twee stijlen (`style`-parameter):
 
@@ -95,7 +98,7 @@ header. Zonder sleutel in `.env` is er geen sleutelcontrole.
 | Bestand | Wat het is |
 | --- | --- |
 | `app.py` | FastAPI-server: `POST /stencil`, `GET /health` |
-| `stencil.py` | Omzetting via OpenAI + normaliseren + bijsnijden + wit doorzichtig / zwart 80% |
+| `stencil.py` | Omzetting via OpenAI + normaliseren + vereenvoudigen + bijsnijden + wit doorzichtig / zwart 80% |
 | `prompts/super_simple.txt` | Prompt voor stijl `algemeen` |
 | `prompts/stencil.txt` | Prompt voor stijl `portret` |
 | `run.sh` | Start de API op poort 8001 |

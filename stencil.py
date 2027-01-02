@@ -8,7 +8,8 @@ Stappen:
    voor een gezicht zonder achtergrond, geschikt voor een grote
    zandtekening.
 2. Normaliseren naar puur zwart/wit (drempel 128).
-3. Bijsnijden tot de kleinste uitsnede met zwarte pixels.
+3. Vereenvoudigen: fijne details weghalen (zie _simplify).
+4. Bijsnijden tot de kleinste uitsnede met zwarte pixels.
 
 Er is een OpenAI API-sleutel nodig (OPENAI_API_KEY in .env).
 Die sleutel staat nergens in deze repository.
@@ -21,7 +22,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from openai import OpenAI
-from PIL import Image
+from PIL import Image, ImageFilter
 
 load_dotenv()
 
@@ -60,6 +61,35 @@ def _normalize_to_black_white(image_path: Path) -> None:
     img = _to_rgb_on_white(Image.open(image_path))
     gray = img.convert("L")
     bw = gray.point(lambda p: 0 if p < 128 else 255)
+    bw.convert("RGB").save(image_path)
+
+
+def _simplify(image_path: Path) -> None:
+    """Haal fijne details weg zodat het stencil grof en rustig wordt.
+
+    De AI levert soms nog veel kleine lijntjes en vlekjes, ook als de
+    prompt om eenvoud vraagt. Daarom, na het normaliseren:
+    eerst zacht vervagen (dunne lijntjes vervagen tot grijs en vallen
+    bij de drempel weg), dan het beeld sterk verkleinen en weer
+    vergroten (kleine zwarte vlekjes verdwijnen, vormen vloeien
+    samen), en opnieuw drempelen naar puur zwart/wit.
+
+    Sterkte via .env: STENCIL_SIMPLIFY_FACTOR (standaard 8; hoger is
+    grover, 1 is uit) en STENCIL_BLUR_RADIUS (standaard automatisch,
+    ongeveer de breedte gedeeld door 256).
+    """
+    factor = int(os.environ.get("STENCIL_SIMPLIFY_FACTOR", "8").strip() or "8")
+    if factor <= 1:
+        return
+    img = Image.open(image_path).convert("L")
+    w, h = img.size
+    blur_env = os.environ.get("STENCIL_BLUR_RADIUS", "").strip()
+    blur = int(blur_env) if blur_env else max(2, w // 256)
+    if blur > 0:
+        img = img.filter(ImageFilter.GaussianBlur(blur))
+    small = img.resize((max(1, w // factor), max(1, h // factor)), Image.LANCZOS)
+    big = small.resize((w, h), Image.BICUBIC)
+    bw = big.point(lambda p: 0 if p < 128 else 255)
     bw.convert("RGB").save(image_path)
 
 
@@ -116,6 +146,7 @@ def convert_to_stencil(input_path: Path, output_path: Path, style: str = "algeme
     img.save(output_path)
 
     _normalize_to_black_white(output_path)
+    _simplify(output_path)
     _crop_to_black_pixels(output_path)
     _set_transparency(output_path)
 
